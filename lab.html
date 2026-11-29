@@ -1,0 +1,338 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traffic-Light Controller · SystemVerilog Lab</title><style>
+
+*{box-sizing:border-box}body{margin:0;background:#e9edf1;font:16px/1.5 'Segoe UI',system-ui,sans-serif;color:#16314c}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,5.2vw,4.5rem);letter-spacing:-.055em;line-height:1.04;text-wrap:balance}h2{font-size:1.03rem}a{color:inherit}button,input,select{font:inherit;color:inherit}button,select,input:not([type=range]){border:1px solid var(--edge,#a1adbd);border-radius:.35em;background:var(--surface,#fff);padding:.48em .72em;max-width:100%}button{cursor:pointer}button:hover:not(:disabled){box-shadow:0 0 0 2px var(--accent,#155696) inset}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e6ac23;outline-offset:3px}button[aria-pressed=true],.hot{background:var(--accent,#155696);color:var(--on,#fff);border-color:transparent}.mono,code,output{font-family:Consolas,'Courier New',monospace}output{font-weight:700}small{font-size:.82em}.muted{color:var(--muted,#536475)}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 11px}.stack{display:grid;gap:12px;min-width:0}.field{display:grid;gap:4px}.field input[type=number]{width:6rem}.field input:not([type=number]){width:100%}.code-tag{font:700 .75rem Consolas,monospace;text-transform:uppercase;letter-spacing:.11em}.reviewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,calc((100vw - 1230px)/2));background:#121e2b;color:#f1f7ff}.reviewbar a{font-weight:700;text-decoration:none}.reviewbar select{--surface:#25374b;--edge:#647c98;max-width:min(55vw,305px)}.lab{min-height:calc(100vh - 57px);padding:clamp(18px,3.5vw,48px) max(16px,calc((100vw - 1150px)/2));background:var(--bg);color:var(--ink)}.labfoot{margin-top:26px;border-top:1px solid var(--edge);padding-top:9px;color:var(--muted);font-size:.79rem}.gallery{--bg:#eaf0f4;--ink:#193149;--muted:#526672;--edge:#b3c2d0;--accent:#335a75}.gallery h1{margin-bottom:10px}.gallery .catalog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:24px}.catalog a{display:block;text-decoration:none;background:#fff;border:1px solid #b8c8d3;min-width:0}.catalog a:hover{text-decoration:underline}.catalog span{display:grid;height:81px;place-items:center;background:var(--sample);color:var(--sampleink);font:750 clamp(1rem,2vw,1.5rem) Consolas,monospace}.catalog b,.catalog small{display:block;margin:8px 10px}.catalog small{color:#536475}.table{width:100%;border-collapse:collapse;text-align:left}.table th,.table td{padding:7px 8px;border-bottom:1px solid var(--edge)}.table th{color:var(--muted);font-size:.78rem}.toast{color:var(--muted);font-size:.92rem}
+@media(max-width:900px){.gallery .catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.gallery .catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.table td,.table th{padding:5px 4px}.reviewbar{font-size:.83rem}}
+/* Gray map */
+.gray{--bg:#071e3c;--ink:#e9f3ff;--muted:#b0c8e7;--edge:#3d628c;--surface:#142f52;--accent:#acdfff;--on:#123250;background-image:linear-gradient(#3d628c23 1px,transparent 1px),linear-gradient(90deg,#3d628c23 1px,transparent 1px);background-size:26px 26px}.gray-rail{display:grid;grid-template-columns:.75fr 1.8fr;gap:22px;align-items:start}.gray-dial{padding:14px;border-left:4px solid #acdfff}.gray-dial h1{font-family:Consolas,monospace;font-size:clamp(1.85rem,4vw,3.4rem)}.gray-dial p{margin:12px 0}.gray-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.gray-map button{padding:7px 2px;text-align:center;border-radius:0}.gray-map b{display:block;font:700 clamp(.9rem,3vw,1.6rem) Consolas,monospace}.gray-map button small{display:block}.gray-map .old{border:2px dashed #c2afe9}.gray-inspect{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.gray-inspect>div{padding:8px;border-bottom:2px solid #9bc9f8;background:#0b2749}.gray-inspect output{font-size:clamp(1.25rem,4vw,2.1rem)}.gray-inspect mark{background:#c5a9ff;color:#182340}.gray-ctrl{border-top:1px solid var(--edge);margin-top:12px;padding-top:11px}
+/* Debounce timing */
+.debounce{--bg:#202326;--ink:#f7f1e5;--muted:#d0c8b9;--edge:#665d54;--surface:#2c2f31;--accent:#ffb774;--on:#372516}.deb-head{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap}.deb-head h1{font-size:clamp(1.9rem,5vw,3.65rem)}.deb-capture{margin-top:15px;border-block:5px solid #6d5140;background:#16191c;padding:10px 7px}.deb-traces{display:grid;gap:4px}.debline{display:grid;grid-template-columns:75px repeat(var(--steps),minmax(0,1fr));gap:2px;align-items:center;font:700 .8rem Consolas,monospace}.debline span{min-width:0}.debline i{height:30px;background:#303235;position:relative}.debline i::before{content:"";position:absolute;left:0;right:0;bottom:5px;height:3px;background:#ffb774}.debline i.high::before{bottom:22px}.debline:nth-child(2) i::before{background:#91e0e1}.deb-actions{display:grid;grid-template-columns:minmax(185px,1fr) minmax(150px,1fr);gap:15px;margin-top:17px}.deb-actions .sample{font-weight:800;border-radius:12px;min-width:62px}.meter{display:flex;gap:5px}.meter i{height:8px;flex:1;background:#686059}.meter i.on{background:var(--accent)}
+/* LFSR orbit */
+.lfsr{--bg:#eee9fb;--ink:#36244f;--muted:#5c4d76;--edge:#ad9fc9;--surface:#faf6ff;--accent:#632d9f}.orb-shell{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:center}.orbit{aspect-ratio:1;max-width:435px;width:100%;margin:auto;position:relative;isolation:isolate;border-radius:50%;background:radial-gradient(circle,#fff8 0 42%,transparent 42% 61%,#c7b5ed 61% 62%,transparent 62%)}.orbit .orb-node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:clamp(24px,8.2vw,42px);aspect-ratio:1;padding:0;font:750 clamp(.68rem,2.7vw,1rem) Consolas,monospace}.orbit .orb-mid{position:absolute;inset:30%;border-radius:50%;display:grid;place-content:center;text-align:center;background:#43276b;color:#fff}.orb-mid output{font-size:clamp(1rem,4.8vw,2rem)}.lfsr .xor{border-block:1px solid var(--edge);padding:8px 0}.lfsr .history{display:flex;flex-wrap:wrap;gap:5px}.history code{padding:3px 6px;background:#ded1f4}
+/* Arbiter */
+.arb{--bg:#f5e8ce;--ink:#3b2916;--muted:#6a512f;--edge:#c0a070;--surface:#fff7e3;--accent:#8a3c0d}.arb-board{display:grid;grid-template-columns:1.4fr .75fr;gap:10px;background:#dec49a;padding:10px;border:2px solid #98764e}.arb-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.arb-client{min-height:88px;padding:7px;background:#fff8e8;display:grid;gap:5px}.arb-client.granted{outline:3px solid #955011;outline-offset:-3px}.arb-client small{font-size:.72rem}.grant-socket{display:grid;place-content:center;gap:8px;text-align:center;background:#4b3020;color:#fff4d9;padding:9px}.grant-socket output{font-size:clamp(1.1rem,4vw,2.5rem)}.arb ol{display:flex;list-style:none;flex-wrap:wrap;gap:4px;margin:8px 0 0;padding:0}.arb li{font-family:Consolas,monospace;padding:5px 8px;border-top:2px solid #845a38;background:#fff8e8}
+/* Traffic top-view */
+.traffic{--bg:#d6e6df;--ink:#1b352a;--muted:#3b594d;--edge:#8cad9f;--surface:#ecf5f0;--accent:#25674d}.traffic-stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr);gap:14px;margin-top:14px}.traffic-map{position:relative;aspect-ratio:1.7;min-height:205px;background:#8fbba4;overflow:hidden;border:5px solid #729985}.traffic-map:before,.traffic-map:after{content:"";position:absolute;background:#323c44}.traffic-map:before{inset:33% 0}.traffic-map:after{inset:0 37%}.traffic-map .ew,.traffic-map .ns{position:absolute;z-index:2;border:1px dashed #ebdaad}.traffic-map .ew{inset:50% 1% auto}.traffic-map .ns{inset:2% auto 2% 50%}.traffic-map .cross{position:absolute;z-index:3;left:37%;top:33%;width:26%;height:34%;background:#323c44}.cross:after{content:"";position:absolute;inset:6px;border:2px dotted #e7e7d78f}.road-signal{display:flex;position:absolute;z-index:4;gap:4px;background:#151e22;border:1px solid #75888e;padding:5px;border-radius:8px}.road-signal.n{top:10%;left:25%;flex-direction:column}.road-signal.e{top:69%;right:8%}.lamp{display:block;width:clamp(12px,3vw,23px);aspect-ratio:1;border-radius:50%;background:#51605e}.lamp.red{background:#f76a5b}.lamp.amber{background:#ffd477}.lamp.green{background:#78e7a1}.map-label{color:#fff;position:absolute;z-index:4;font-size:.77rem;padding:1px 5px;background:#323c44}.map-label.ns-label{left:55%;top:5%}.map-label.ew-label{bottom:60%;left:4%}.traffic-route{display:flex;flex-wrap:wrap;gap:4px;margin-top:13px}.traffic-route code{padding:6px 7px;background:#ecf5f0}.traffic-route .now{background:#25674d;color:white}
+/* CRC dispatch */
+.crc{--bg:#e2e7f0;--ink:#152c53;--muted:#4b5f7f;--edge:#9aaecf;--surface:#f4f7ff;--accent:#2856a7}.dispatch{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr);max-width:850px;margin:24px auto 0;border:1px solid #7794c4;background:#fbfcff;box-shadow:7px 7px 0 #b2c3e4}.dispatch-body{padding:clamp(12px,3vw,25px)}.dispatch-body h1{font-size:clamp(1.9rem,4vw,3.2rem)}.dispatch-stub{border-left:2px dashed #718dbb;padding:12px;background:#e8efff}.dispatch-stub output{display:block;font-size:clamp(2rem,7vw,4rem);color:#21497f}.packet-rail{display:flex;gap:4px;flex-wrap:wrap}.packet-rail button{font:700 .9rem Consolas,monospace;border-radius:0}.crc-pass{color:#1a683a}.crc-fail{color:#a23042}
+/* Hamming board */
+.ham{--bg:#26233c;--ink:#f3efff;--muted:#c7bfe4;--edge:#756b99;--surface:#34304c;--accent:#c4b4ff;--on:#28203d}.ham-head{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}.ham-bench{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.75fr);gap:12px;margin-top:15px}.ham-bits{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.ham-bits button{font:750 clamp(.86rem,3vw,1.35rem) Consolas,monospace;min-width:0;padding:8px 1px;border-radius:0}.ham-bits small{display:block;font:.68rem 'Segoe UI',sans-serif}.ham-bits .pbit{border-bottom:4px solid #b5a2f0}.ham-bits .fault{background:#e58e82;color:#37172a}.parity-board{margin-top:12px}.ham-result{border:2px solid #b5a2f0;padding:8px;align-content:start;display:grid;gap:10px}.ham-result output{font-size:clamp(1.4rem,5vw,2.4rem)}
+/* Division notebook */
+.div{--bg:#f8f1e5;--ink:#392e23;--muted:#6f5c46;--edge:#c1a98a;--surface:#fffaf1;--accent:#993e25}.notebook{margin:0 auto;max-width:850px;background:repeating-linear-gradient(#fffbf3 0 30px,#d7c7aa 31px,#fffbf3 32px);border-left:4px solid #ae5548;padding:20px clamp(12px,4vw,34px)}.notebook h1{font:650 clamp(1.8rem,5vw,3.5rem) Georgia,serif}.div-work{display:grid;grid-template-columns:1fr 1.4fr;gap:13px;margin-top:12px}.div-symbol{border-top:3px solid #7f4b35;border-left:3px solid #7f4b35;padding:7px 13px;font:700 clamp(1.4rem,5vw,2.6rem) Consolas,monospace}.div .active-row{background:#efddc8}.notebook .row+.row{margin-top:8px}
+/* FIR studio */
+.fir{--bg:#152c2c;--ink:#e9faf2;--muted:#aaccbf;--edge:#5d857a;--surface:#1e3a37;--accent:#a5f5ce;--on:#213b30}.fir-rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.fir-rack div{padding:8px 4px;text-align:center;border-top:5px solid #82b4a0;background:#24483e}.fir-rack output{display:block;font-size:clamp(1rem,4vw,2.1rem)}.fir-track{display:grid;grid-template-columns:52px 1fr;gap:5px;align-items:end;margin:4px 0}.fir-bars{height:65px;display:flex;gap:3px;align-items:end;border-bottom:1px solid #7cad98;background:#10201d}.fir-bars b{min-width:0;flex:1;background:#77b2ee}.fir-bars.filtered b{background:#a5f5ce}.fir-console{border-top:2px solid #6ba990;margin-top:11px;padding-top:10px}.fir-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* Handshake station */
+.elastic{--bg:#efe8f3;--ink:#3d2547;--muted:#685174;--edge:#bfa5ce;--surface:#fff8ff;--accent:#813f91}.station-line{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;gap:4px;margin:17px 0;background:#d3bbdf;padding:7px;border-block:4px solid #9666a5}.station-line section{background:#fff6ff;padding:8px;min-width:0}.station-line .slot{border:2px solid #965ab1;text-align:center}.station-line output{display:block;font-size:clamp(.95rem,4vw,2.25rem);overflow-wrap:anywhere}.elastic .pins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.elastic .story{margin:12px 0;padding:8px;border-left:4px solid #813f91;background:#fcf4ff}.tokens{display:flex;gap:4px;flex-wrap:wrap}.tokens code{padding:5px 8px;background:#dfc8eb}
+@media(max-width:650px){
+.gray-rail,.orb-shell,.traffic-stage,.ham-bench,.div-work,.deb-actions{grid-template-columns:1fr}.gray-dial{padding:7px 10px}.gray-dial p{margin:5px 0}.orbit{max-width:325px}.arb-board{grid-template-columns:1fr}.grant-socket{grid-template-columns:1fr 1fr;align-items:center}.dispatch{margin:10px auto 0;grid-template-columns:1fr}.dispatch-stub{border-left:0;border-top:2px dashed #718dbb}.ham-head{grid-template-columns:1fr}.elastic .pins{grid-template-columns:1fr}.station-line{gap:2px;padding:4px}.station-line section{padding:6px 3px}.station-line h2{font-size:.8rem}.station-line small{font-size:.72rem}.debline{grid-template-columns:53px repeat(var(--steps),minmax(0,1fr));font-size:.66rem}}
+
+
+.rtl-samples{margin-top:18px;padding:8px 0;border-top:1px solid var(--edge)}.rtl-samples summary{cursor:pointer}.rtl-wrap{max-width:100%;overflow:auto}.rtl-wrap th{white-space:nowrap}.rtl-samples p{margin-top:8px;font-size:.85rem}</style></head><body><header class="reviewbar"><a href="https://github.com/Thinh-2149">SV · Portfolio</a><a href="https://github.com/Thinh-2149/systemverilog-traffic-light-controller">Source ↗</a><select id="nav" hidden aria-label="Choose a project"></select></header>
+<main id="app"></main><script>
+'use strict';
+const defs=[
+['gray','4-Bit Gray Code Encoder & Decoder','Bit comparison ladder','0111 → 0100','#b9e2d6','#164b43'],
+['debounce','Switch Debouncer','Contact timing scope','▔▁▔▁ → ▔▔','#223855','#d0efff'],
+['lfsr','4-Bit Maximal-Length LFSR','Shift register with XOR taps','↻ 15 states','#dfd3f6','#4b267c'],
+['arb','4-Client Round-Robin Arbiter','Request lanes and grant history','R2 → GRANT','#f3d8a1','#583610'],
+['traffic','Traffic-Light Controller','Interactive intersection','●  ◐  ○','#404c55','#a4e7bd'],
+['crc','CRC-8 Encoder & Checker','Packet ribbon and CRC register','PAYLOAD | F4','#cfddf7','#1b3971'],
+['ham','Hamming(7,4) Codec','Clickable codeword and syndrome','S = 101','#cbe9cb','#235d34'],
+['div','8-Bit Unsigned Restoring Divider','Long-division worksheet','173 ÷ 13','#f2d8ca','#803724'],
+['fir','3-Tap Moving-Average FIR','Streaming DSP workbench','[1 + 1 + 1] / 3','#1c4841','#9ff6ce'],
+['elastic','Ready/Valid Elastic Buffer','Source–buffer–sink conveyor','VALID ↔ READY','#e5cce9','#713a77']
+];
+const $=id=>document.getElementById(id), nav=$('nav'), app=$('app'), sims={};
+const bit=(v,i)=>(v>>i)&1;
+const bits=(v,n)=>v.toString(2).padStart(n,'0');
+const hex=(v,n=2)=>v.toString(16).toUpperCase().padStart(n,'0');
+const num=(v,min,max)=>Math.max(min,Math.min(max,Math.trunc(Number(v)||0)));
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(action,label,pressed=null,disabled=false)=>'<button type="button" data-action="'+action+'"'+(pressed===null?'':' aria-pressed="'+Boolean(pressed)+'"')+(disabled?' disabled':'')+'>'+label+'</button>';
+const field=(id,label,v,min,max)=>'<label class="field">'+label+'<input type="number" data-field="'+id+'" value="'+v+'" min="'+min+'" max="'+max+'"></label>';
+const table=(heads,rows,active)=>'<table class="table"><thead><tr>'+heads.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i===active?'active-row':'')+'">'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+
+const gray=v=>v^(v>>1);
+const decodeGray=v=>v^(v>>1)^(v>>2)^(v>>3);
+sims.gray={
+ intro:'Walk the binary sequence and compare how many bits change in binary and reflected Gray code.',
+ init:()=>({value:7,mode:false}),
+ edit(s,k,v){s.value=num(v,0,15);},
+ act(s,a){if(a==='mode'){s.value=s.mode?decodeGray(s.value):gray(s.value);s.mode=!s.mode;}else if(a==='next')s.value=(s.value+1)%16;else if(a==='prev')s.value=(s.value+15)%16;else if(a!=='apply')s.value=Number(a);},
+};
+const debStart=()=>({out:0,run:0,n:3,rows:[[0,0]],last:0});
+function debTick(s,x){s.last=x;s.run=x===s.out?0:s.run+1;if(s.run===s.n){s.out=x;s.run=0;}s.rows.push([x,s.out]);s.rows=s.rows.slice(-24);}
+sims.debounce={
+ intro:'Clock a noisy pushbutton signal. The output changes after the chosen number of consecutive samples disagree with its current level.',
+ init:debStart,
+ edit(s,k,v){s.n=num(v,2,8);s.run=0;},
+ act(s,a){if(a==='0'||a==='1')debTick(s,Number(a));else if(a==='reset')Object.assign(s,debStart());else if(a!=='apply'){Object.assign(s,{out:a==='release'?1:0,run:0,rows:[[a==='release'?1:0,a==='release'?1:0]]});const sequence=a==='release'?[0,1,0,1,0]:a==='bounce'?[1,0,1,0,1]:[1];sequence.concat(Array(s.n).fill(sequence.at(-1))).forEach(v=>debTick(s,v));}},
+};
+const lnext=v=>((v<<1)&15)|(bit(v,3)^bit(v,2));
+sims.lfsr={
+ intro:'Follow the XOR feedback into a four-bit shift register. A nonzero seed visits 15 distinct states before repeating.',
+ init:()=>({v:1,seed:1,log:[1]}),
+ edit(s,k,v){s.seed=num(v,0,15);},
+ act(s,a){if(a==='load'){s.v=s.seed;s.log=[s.v];return;}const n=a==='period'?(s.v?15:1):1;for(let i=0;i<n;i++){s.v=lnext(s.v);s.log.push(s.v);}s.log=s.log.slice(-16);},
+};
+function grant(mask,start){for(let i=0;i<4;i++){const idx=(start+i)%4;if(bit(mask,idx))return idx;}return null;}
+sims.arb={
+ intro:'Four clients share one grant. After a grant, the next search starts at the following client.',
+ init:()=>({mask:15,ptr:0,last:null,history:[]}),
+ edit(){},
+ act(s,a){if(a==='reset'){Object.assign(s,{mask:0,ptr:0,last:null,history:[]});return;}if(a==='all'||a==='pair'){s.mask=a==='all'?15:5;return;}if(a.startsWith('req')){s.mask^=1<<Number(a.slice(3));return;}
+ const g=grant(s.mask,s.ptr);s.last=g;if(g!==null)s.ptr=(g+1)%4;s.history.push(g);s.history=s.history.slice(-12);},
+};
+const phases=[['North–south green','green','red',4],['North–south amber','amber','red',2],['All red','red','red',1],['East–west green','red','green',4],['East–west amber','red','amber',2],['All red','red','red',1]];
+const trafficStart=()=>({p:0,left:4,req:false});
+function trafficTick(s){if(s.left>1){s.left--;return;}if(s.p===0&&!s.req){s.left=1;return;}s.p=(s.p+1)%6;s.left=phases[s.p][3];if(s.p===3)s.req=false;}
+const lights=(color,place)=>'<div class="lights" role="img" aria-label="'+place+' '+color+'">'+['red','amber','green'].map(c=>'<span class="light '+c+' '+(c===color?'on':'')+'"></span>').join('')+'</div>';
+sims.traffic={
+ intro:'Request the side road and advance the clock. An all-red phase separates the two directions.',
+ init:trafficStart,
+ edit(){},
+ act(s,a){if(a==='reset')Object.assign(s,trafficStart());else if(a==='req')s.req=true;else if(a==='rush'){s.req=true;for(let i=0;i<7;i++)trafficTick(s);}else trafficTick(s);},
+};
+
+function crc8(data){let acc=0;for(const v of data){acc^=v;for(let i=0;i<8;i++)acc=((acc<<1)^(acc&128?7:0))&255;}return acc;}
+function crcBytes(s){return Array.from(s.text,c=>c.charCodeAt(0));}
+sims.crc={
+ intro:'Advance through the payload and watch the CRC-8 register. Flip a payload bit to check the original digest against damaged data.',
+ init:()=>({text:'123456789',step:9,flip:false}),
+ edit(s,k,v){s.text=v.replace(/[^\x20-\x7E]/g,'').slice(0,12);s.step=s.text.length;s.flip=false;},
+ act(s,a){if(a==='flip'){if(s.text.length)s.flip=!s.flip;}else if(a==='zero'){s.text='';s.step=0;s.flip=false;}else if(a==='sample'){Object.assign(s,this.init());}else if(a.startsWith('step'))s.step=Number(a.slice(4));},
+};
+function encodeHam(d){const e=[0,0,0,bit(d,0),0,bit(d,1),bit(d,2),bit(d,3)];for(const p of [1,2,4]){for(let i=1;i<=7;i++)if(i!==p&&(p&i))e[p]^=e[i];}return e;}
+function syndrome(e){let n=0;for(let i=1;i<=7;i++)if(e[i])n^=i;return n;}
+sims.ham={
+ intro:'Set a four-bit payload and inject one error. The three even-parity checks point to the faulty codeword bit.',
+ init:()=>({data:11,flip:5}),
+ edit(s,k,v){s.data=num(v,0,15);},
+ act(s,a){if(a==='clear')s.flip=0;else if(a!=='apply'){const i=Number(a);s.flip=s.flip===i?0:i;}},
+};
+function divSteps(a,b){if(!b)return [];let rest=0,q=0;return Array.from({length:8},(_,s)=>{const i=7-s,trial=(rest<<1)|bit(a,i),keep=trial>=b;rest=keep?trial-b:trial;q=(q<<1)|Number(keep);return [i,trial,Number(keep),rest,q];});}
+sims.div={
+ intro:'Bring down one dividend bit each cycle. Try a subtraction, retain the difference if it fits, or restore the previous remainder.',
+ init:()=>({a:173,b:13,step:8}),
+ edit(s,k,v){s[k]=num(v,0,255);s.step=0;},
+ act(s,a){if(a==='small'){Object.assign(s,{a:5,b:9,step:8});}else if(a==='zero'){s.b=0;s.step=0;}else if(a==='exact'){Object.assign(s,{a:144,b:12,step:8});}else if(a==='next')s.step=clamp(s.step+1,0,8);else if(a==='prev')s.step=clamp(s.step-1,0,8);else s.step=0;},
+};
+const firStart=()=>({value:0,delays:[0,0,0],trace:[0]});
+function firTick(s,v){s.delays=[v,s.delays[0],s.delays[1]];s.trace.push(Math.floor(s.delays.reduce((a,b)=>a+b,0)/3));s.trace=s.trace.slice(-20);}
+sims.fir={
+ intro:'Clock a sample through three delays. The output is the integer average of the current sample and its two predecessors.',
+ init:firStart,
+ edit(s,k,v){s.value=num(v,0,255);},
+ act(s,a){if(a==='sample'){firTick(s,s.value);return;}Object.assign(s,firStart());const seq={impulse:[255,0,0,0],step:[0,255,255,255,255],alternating:[255,0,255,0,255,0,255]}[a]||[];seq.forEach(v=>firTick(s,v));},
+};
+const elasticStart=()=>({value:42,valid:true,ready:false,held:null,seen:[],n:0,note:'Ready to clock an edge.'});
+function elasticTick(s){const output=s.held!==null&&s.ready,input=s.valid&&(s.held===null||output),was=s.held;
+ if(output)s.seen.push(was);if(input)s.held=s.value;else if(output)s.held=null;
+ s.n++;s.note=output&&input?'Sent '+was+' and accepted '+s.value:output?'Sent '+was:input?'Accepted '+s.value:s.held!==null&&!s.ready?'Backpressure: byte '+s.held+' held':'No transfer';}
+sims.elastic={
+ intro:'Fill the one-entry buffer, stall the sink, then see what happens when both ends transfer on the same edge.',
+ init:elasticStart,
+ edit(s,k,v){s.value=num(v,0,255);},
+ act(s,a){if(a==='valid'||a==='ready')s[a]=!s[a];else if(a==='reset')Object.assign(s,elasticStart());else if(a==='stall'||a==='both'){Object.assign(s,elasticStart());elasticTick(s);s.value=99;s.ready=a==='both';elasticTick(s);}else elasticTick(s);},
+};
+
+const concepts={
+ gray:['Gray-code map','0000 → 0001','#163253','#c5e9ff'],
+ debounce:['Contact timing recorder','RAW ┌─┐','#322c25','#ffbf82'],
+ lfsr:['15-state orbit','↻ 0001','#d4c6ee','#4b297a'],
+ arb:['Four-channel switchboard','R0 → G0','#e5c28b','#4d2c16'],
+ traffic:['Top-down intersection','●  ○  ○','#527e6a','#fbf5dd'],
+ crc:['Packet dispatch ticket','CRC · F4','#c5d4f0','#15346a'],
+ ham:['Parity fault bench','S = 101','#3f355d','#e2d4ff'],
+ div:['Long-division notebook','13 ⟌ 173','#ead9be','#623f33'],
+ fir:['Input/output signal studio','IN ↦ AVG ↦ OUT','#244d45','#b6f4d5'],
+ elastic:['Transfer station','42 → □ →','#e4cce9','#603572']
+};
+const layouts={};
+const selectedBtn=(a,t,on=false,disabled=false)=>btn(a,t,on,disabled);
+const action=(a,t,disabled=false)=>btn(a,t,null,disabled);
+const line=(...items)=>'<div class="row">'+items.join('')+'</div>';
+const head=(id,text)=>'<h1>'+defs.find(d=>d[0]===id)[1]+'</h1>'+(text?'<p class="muted">'+text+'</p>':'');
+const status=t=>'<p role="status" class="toast">'+t+'</p>';
+const mainTitle=k=>defs.find(d=>d[0]===k)[1];
+const highlight=(v,diff)=>[3,2,1,0].map(i=>bit(diff,i)?'<mark>'+bit(v,i)+'</mark>':bit(v,i)).join('');
+layouts.gray=s=>{
+ const n=s.mode?decodeGray(s.value):s.value,prev=(n+15)%16, difference=n^prev, g=gray(n)^gray(prev);
+ return '<div class="gray-rail"><aside class="gray-dial stack">'+head('gray','Explore one-bit transitions across the full 4-bit Gray cycle.')+
+ line(selectedBtn('mode','Decode Gray',s.mode),action('prev','← Previous'),action('next','Next →'))+
+ line(field('value',s.mode?'Gray value (decimal)':'Binary value (decimal)',s.value,0,15),action('apply','Apply'))+
+ status('Gray bit '+Math.log2(g)+' changes from '+bit(gray(prev),Math.log2(g))+' to '+bit(gray(n),Math.log2(g))+'.')+'</aside>'+
+ '<section><p class="code-tag">Click a position in the Gray cycle</p><div class="gray-map">'+Array.from({length:16},(_,i)=>'<button class="'+(i===prev?'old':'')+'" data-action="'+(s.mode?gray(i):i)+'" aria-pressed="'+(i===n)+'"><small>Decimal '+i+'</small><b>'+bits(gray(i),4)+'</b></button>').join('')+'</div>'+
+ '<div class="gray-inspect"><div><small>Binary · '+(bits(difference,4).split('1').length-1)+' flips</small><br><output>'+highlight(n,difference)+'</output></div><div><small>Gray · 1 flip</small><br><output>'+highlight(gray(n),g)+'</output></div></div></section></div>';
+};
+layouts.debounce=s=>{
+ const trace=s.rows.slice(-16);
+ const signal=(n,idx)=>'<div class="debline" style="--steps:'+trace.length+'"><span>'+n+'</span>'+trace.map((r,i)=>'<i class="'+(r[idx]?'high':'')+'" title="Sample '+(i+1)+': '+r[idx]+'"></i>').join('')+'</div>';
+ return '<header class="deb-head"><div>'+head('debounce','Capture a noisy contact and watch the filter qualify a stable change.')+'</div><output>FILTERED '+s.out+'</output></header>'+
+ '<section class="deb-capture" aria-label="Raw and filtered samples"><div class="deb-traces">'+signal('RAW',0)+signal('FILTERED',1)+'</div><small>Reading left to right · newest edge at right</small></section>'+
+ '<section class="deb-actions"><div class="stack"><h2>Sample generator</h2>'+line('<button class="sample" data-action="0">Raw 0</button>','<button class="sample hot" data-action="1">Raw 1</button>',action('reset','Reset capture'))+line(action('bounce','Bouncing press'),action('release','Bouncing release'),action('clean','Clean press'))+'</div>'+
+ '<div class="stack"><h2>Qualification counter</h2><div class="meter" aria-hidden="true">'+Array.from({length:s.n},(_,i)=>'<i class="'+(i<s.run?'on':'')+'"></i>').join('')+'</div>'+status(s.run+' of '+s.n+' differing samples')+line(field('n','Samples required',s.n,2,8),action('apply','Set threshold'))+'</div></section>';
+};
+const originalLfsrAct=sims.lfsr.act;
+sims.lfsr.act=function(s,a){if(a.startsWith('seed:')){s.seed=Number(a.slice(5));return originalLfsrAct.call(this,s,'load');}return originalLfsrAct.call(this,s,a);};
+layouts.lfsr=s=>{
+ let n=1;
+ const nodes=Array.from({length:15},(_,i)=>{const v=n;n=lnext(n);const t=(i/15-.25)*2*Math.PI;
+ return '<button class="orb-node" style="--x:'+(50+42*Math.cos(t))+'%;--y:'+(50+42*Math.sin(t))+'%" data-action="seed:'+v+'" aria-pressed="'+(s.v===v)+'" aria-label="Load state '+bits(v,4)+'">'+hex(v,1)+'</button>';}).join('');
+ return '<div class="orb-shell"><section class="orbit" aria-label="15 nonzero states in feedback order">'+nodes+'<div class="orb-mid"><small>Current state</small><output>'+bits(s.v,4)+'</output><small>'+(s.v?'State 0x'+hex(s.v,1):'Zero lock')+'</small></div></section>'+
+ '<aside class="stack">'+head('lfsr','Click a state around the orbit to seed the register. Follow the cycle clockwise.')+'<div class="xor mono">Q3 ⊕ Q2 = '+(bit(s.v,3)^bit(s.v,2))+' → Q0</div>'+
+ line(field('seed','Seed (0–15)',s.seed,0,15),action('load','Load seed'))+line(action('tick','Clock once'),action('period','Run one period'))+'<h2>Recent states</h2><div class="history">'+s.log.slice(-8).map(v=>'<code>'+bits(v,4)+'</code>').join('')+'</div>'+status(s.v?'Next: '+bits(lnext(s.v),4):'Zero stays at zero. Load a nonzero seed to enter the orbit.')+'</aside></div>';
+};
+layouts.arb=s=>{
+ const g=grant(s.mask,s.ptr);
+ return '<header class="stack" style="margin-bottom:13px">'+head('arb','Toggle request switches and clock a grant into the shared output.')+'</header>'+
+ '<div class="arb-board"><div class="arb-switches">'+[0,1,2,3].map(i=>'<section class="arb-client '+(s.last===i?'granted':'')+'"><strong>Client '+i+'</strong>'+selectedBtn('req'+i,bit(s.mask,i)?'Request ON':'Request OFF',Boolean(bit(s.mask,i)))+'<small>'+(s.ptr===i?'Next scan starts here':s.last===i?'Last granted':'')+'</small></section>').join('')+'</div>'+
+ '<section class="grant-socket"><h2>Registered grant</h2><output>'+(s.last===null?'—':'Client '+s.last)+'</output><small>'+(g===null?'No pending request':'Next eligible: client '+g)+'</small></section></div>'+
+ '<div class="stack" style="margin-top:12px">'+line(action('tick','Clock grant'),action('all','Request all clients'),action('pair','Only clients 0 and 2'),action('reset','Reset switchboard'))+
+ '<section><h2>Grant sequence</h2><ol>'+s.history.map((v,i)=>'<li title="Recent edge '+(i+1)+'">'+(v===null?'—':'G'+v)+'</li>').join('')+'</ol></section></div>';
+};
+layouts.traffic=s=>{
+ const [name,n,e]=phases[s.p];
+ const lamps=(dir,color,full)=>'<div class="road-signal '+dir+'" role="img" aria-label="'+full+': '+color+'">'+['red','amber','green'].map(c=>'<i class="lamp '+(c===color?c:'')+'"></i>').join('')+'</div>';
+ return '<header>'+head('traffic','Drive the junction with a side-road request and advance the simulation clock.')+'</header>'+
+ '<div class="traffic-stage"><section class="traffic-map" aria-label="Plan view of two intersecting roads"><div class="ew"></div><div class="ns"></div><div class="cross"></div><span class="map-label ns-label">North–south</span><span class="map-label ew-label">East–west</span>'+lamps('n',n,'North–south')+lamps('e',e,'East–west')+'</section>'+
+ '<aside class="stack"><p class="code-tag">Current signal phase</p><h2>'+name+'</h2><output>'+s.left+' edge'+(s.left===1?'':'s')+' remaining</output>'+status(s.req?'East–west request latched':s.p===0&&s.left===1?'Main road green until a request arrives':'No request queued')+
+ line(action('req','Request east–west'),action('tick','Clock ↑'))+line(action('rush','Run side-road case'),action('reset','Reset'))+'</aside></div>'+
+ '<div class="traffic-route" aria-label="Signal phase order">'+['NS green','NS amber','All red','EW green','EW amber','All red'].map((x,i)=>'<code class="'+(i===s.p?'now':'')+'">'+x+'</code>').join('')+'</div>';
+};
+
+
+layouts.crc=s=>{
+ const data=crcBytes(s), altered=data.map((v,i)=>i===0&&s.flip?v^1:v), expected=crc8(data), actual=crc8(altered), k=clamp(s.step,0,data.length), value=crc8(altered.slice(0,k));
+ return '<article class="dispatch"><div class="dispatch-body stack">'+head('crc','Open the packet, inspect a byte boundary, and compare the receiver checksum.')+
+ '<label class="field">ASCII payload (up to 12 characters)<input data-field="text" maxlength="12" value="'+esc(s.text)+'"></label>'+
+ line(action('apply','Encode payload'),action('sample','Load 123456789'),action('zero','Empty'))+
+ '<h2>Packet scan position</h2><div class="packet-rail">'+selectedBtn('step0','INIT',!k)+altered.map((b,i)=>selectedBtn('step'+(i+1),hex(b),i+1===k)).join('')+'</div>'+
+ selectedBtn('flip','Flip bit 0 of the first byte',s.flip,!data.length)+'</div>'+
+ '<div class="dispatch-stub stack"><h2>Scan receipt</h2><small>Register after '+k+' of '+data.length+' bytes</small><output>0x'+hex(value)+'</output><div class="mono">Expected · '+hex(expected)+'<br>Received · '+hex(actual)+'</div><strong role="status" class="'+(expected===actual?'crc-pass':'crc-fail')+'">'+(expected===actual?'✓ CRC matches':'! CRC mismatch')+'</strong><small>CRC-8/SMBUS · polynomial 0x07 · initial value 0x00</small></div></article>';
+};
+layouts.ham=s=>{
+ const tx=encodeHam(s.data),rx=tx.map((v,i)=>i===s.flip&&i?v^1:v),syn=syndrome(rx),fixed=rx.map((v,i)=>i===syn&&i?v^1:v);
+ const d=fixed[3]+2*fixed[5]+4*fixed[6]+8*fixed[7];
+ return '<div class="ham-head"><div>'+head('ham','Flip a received bit and inspect which parity checks fail.')+'</div>'+
+ line(field('data','Payload (0–15)',s.data,0,15),action('apply','Encode'),action('clear','Clear fault'))+'</div>'+
+ '<div class="ham-bench"><section class="stack"><div class="ham-bits" aria-label="Received codeword">'+[1,2,3,4,5,6,7].map(i=>'<button aria-label="Flip bit '+i+'" aria-pressed="'+(i===s.flip)+'" class="'+(i===s.flip?'fault':[1,2,4].includes(i)?'pbit':'')+'" data-action="'+i+'"><small>'+([1,2,4].includes(i)?'P':'Bit ') +i+'</small>'+rx[i]+'</button>').join('')+'</div><p>Original codeword <code>'+tx.slice(1).join('')+'</code></p>'+
+ '<div class="parity-board">'+table(['Parity mask','Protected positions','Status'],[1,2,4].map(p=>['P'+p,[1,2,3,4,5,6,7].filter(i=>i&p).join(' · '),syn&p?'Fail':'Pass']))+'</div></section>'+
+ '<section class="ham-result"><h2>Correction readout</h2><small>Syndrome (P4 P2 P1)</small><output>'+bits(syn,3)+'</output>'+status(syn?'Corrected bit '+syn:'No error indicated')+
+ '<div class="mono">Corrected · '+fixed.slice(1).join('')+'<br>Payload · '+bits(d,4)+'</div><small>Single-bit correction</small></section></div>';
+};
+layouts.div=s=>{
+ const steps=divSteps(s.a,s.b), n=s.step, r=steps[n-1]??[0,0,0,0,0];
+ return '<article class="notebook stack">'+head('div','Follow the trial subtraction that decides each quotient bit.')+
+ line(field('a','Dividend',s.a,0,255),field('b','Divisor',s.b,0,255),action('apply','Start at bit 7'))+
+ line(action('small','5 ÷ 9'),action('exact','144 ÷ 12'),action('zero','Divide by zero'))+
+ '<div class="div-work"><aside class="stack"><div class="div-symbol">'+s.b+' ⟌ '+s.a+'</div><div class="mono">QUOTIENT · '+r[4]+'<br>REMAINDER · '+r[3]+'</div><div class="row">'+action('prev','← Back',!s.b||!n)+action('next','Bring down a bit →',!s.b||n===8)+'</div></aside>'+
+ '<section><h2>'+(s.b?'Work shown · '+n+' / 8':'Divide-by-zero flag asserted')+'</h2>'+
+ (s.b?table(['Bit','Trial','Keep?','Remainder'],steps.slice(0,n).map(([i,t,fit,remainder])=>[i,t,fit?'Yes':'Restore',remainder]),n-1):'<p>Set a nonzero divisor to step through the calculation.</p>')+'</section></div></article>';
+};
+const oldFirInit=sims.fir.init;
+const oldFirAct=sims.fir.act;
+sims.fir.init=()=>({...oldFirInit(),inputs:[0]});
+sims.fir.act=function(s,a){
+ const prior=s.inputs;
+ oldFirAct.call(this,s,a);
+ const examples={impulse:[255,0,0,0],step:[0,255,255,255,255],alternating:[255,0,255,0,255,0,255]};
+ s.inputs=a==='sample'?[...prior,s.value].slice(-20):[0,...(examples[a]??[])];
+};
+layouts.fir=s=>{
+ const bars=(name,arr,cls)=>'<div class="fir-track"><span class="code-tag">'+name+'</span><div class="fir-bars '+cls+'" role="img" aria-label="'+name+': '+arr.join(', ')+'">'+arr.map(x=>'<b title="'+x+'" style="height:'+Math.max(2,100*x/255)+'%"></b>').join('')+'</div></div>';
+ return '<header class="fir-heading"><div>'+head('fir','Feed a sample stream and compare the input against the filtered response.')+'</div><div><small>Latest output</small><br><output>'+s.trace.at(-1)+'</output></div></header>'+
+ '<section class="stack" style="margin-top:14px">'+bars('In',s.inputs,'')+bars('Out',s.trace,'filtered')+'</section>'+
+ '<div class="fir-rack" aria-label="Three input taps">'+s.delays.map((v,i)=>'<div><small>'+['Current x[n]','Delay x[n−1]','Delay x[n−2]'][i]+'</small><output>'+v+'</output></div>').join('')+'</div>'+
+ '<div class="fir-console stack">'+line(field('value','Manual sample (0–255)',s.value,0,255),action('sample','Clock sample'))+line(action('impulse','Impulse'),action('step','Step input'),action('alternating','Alternating'),action('reset','Clear track'))+'</div>';
+};
+const oldElasticInit=sims.elastic.init;
+const oldElasticAct=sims.elastic.act;
+sims.elastic.init=()=>({...oldElasticInit(),journal:[]});
+sims.elastic.act=function(s,a){
+ const before=s.n;
+ oldElasticAct.call(this,s,a);
+ if(a==='reset')s.journal=[];
+ else if(a==='stall'||a==='both')s.journal=['Edge 1 · Accepted 42','Edge 2 · '+s.note];
+ else if(s.n!==before)s.journal=[...(s.journal??[]),'Edge '+s.n+' · '+s.note].slice(-4);
+};
+layouts.elastic=s=>{
+ const sr=s.held===null||s.ready;
+ return '<div class="stack">'+head('elastic','Use the source and sink controls to hold a byte or transfer it on a clock edge.')+'</div>'+
+ '<div class="station-line"><section><h2>Source</h2><output>'+s.value+'</output><small>VALID '+Number(s.valid)+' · READY '+Number(sr)+'</small></section>'+
+ '<section class="slot"><h2>Buffer · 1 byte</h2><output>'+(s.held===null?'Empty':s.held)+'</output><small>'+(s.held!==null&&!s.ready?'Held under stall':'Storage register')+'</small></section>'+
+ '<section><h2>Sink</h2><output>'+(s.seen.at(-1)??'—')+'</output><small>VALID '+Number(s.held!==null)+' · READY '+Number(s.ready)+'</small></section></div>'+
+ '<div class="pins"><div class="stack">'+line(field('value','New byte (0–255)',s.value,0,255),selectedBtn('valid','Source valid',s.valid))+'</div>'+
+ '<div class="stack">'+line(selectedBtn('ready','Sink ready',s.ready),action('tick','Apply clock ↑'))+line(action('stall','Try backpressure'),action('both','Try simultaneous transfer'),action('reset','Reset'))+'</div></div>'+
+ '<div class="story" role="status">'+((s.journal?.length?s.journal:['No transfers yet']).map(x=>'<p>'+x+'</p>').join(''))+'</div><div class="tokens" aria-label="Delivered bytes">'+s.seen.slice(-12).map(v=>'<code>'+v+'</code>').join('')+'</div>';
+};
+function gallery(){
+ return '<section class="lab gallery"><h1>Ten new SystemVerilog demos</h1><p class="muted">Choose a project to try its revised interface.</p><div class="catalog">'+defs.map(([id,title])=>{const [concept,symbol,bg,ink]=concepts[id];return '<a href="#'+id+'"><span style="--sample:'+bg+';--sampleink:'+ink+'">'+symbol+'</span><b>'+title+'</b><small>'+concept+'</small></a>';}).join('')+'</div><p class="labfoot">Interactive design review · Signals generated by browser models</p></section>';
+}
+function render(){
+ const id="traffic";
+ if(!Object.hasOwn(layouts,id)){selected='';nav.value='';app.innerHTML=gallery();return;}
+ if(selected!==id)state=sims[id].init();
+ selected=id;nav.value=id;
+ app.innerHTML='<section class="lab '+id+'">'+layouts[id](state)+'<footer class="labfoot">Interactive design review · Browser model</footer></section>';
+}
+let selected='',state;
+nav.add(new Option('All ten projects',''));
+defs.forEach(([id,title])=>nav.add(new Option(title,id)));
+nav.addEventListener('change',()=>location.hash=nav.value);
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render();});
+function focusLater(kind,key){
+ const el=[...app.querySelectorAll('[data-'+kind+']')].find(x=>x.dataset[kind]===key);
+ if(!el)return;
+ if(el.disabled){app.querySelector('.lab')?.focus({preventScroll:true});return;}
+ el.focus({preventScroll:true});
+}
+app.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-action]');if(!b||!selected)return;
+ const a=b.dataset.action;sims[selected].act(state,a);render();focusLater('action',a);
+});
+app.addEventListener('input',event=>{
+ const el=event.target;if(!el.dataset.field||!selected)return;
+ const key=el.dataset.field;sims[selected].edit(state,key,el.value);
+});
+app.addEventListener('keydown',event=>{
+ const el=event.target;if(event.key!=='Enter'||!el.dataset.field||!selected)return;
+ event.preventDefault();
+ const key=el.dataset.field;
+ const handlers={gray:'apply',debounce:'apply',lfsr:'load',crc:'apply',ham:'apply',div:'apply',fir:'sample',elastic:'tick'};
+ const action=handlers[selected];if(action)sims[selected].act(state,action);
+ render();focusLater('field',key);
+});
+
+const capture=/* RTL_CAPTURE */ null;
+const labRender=render;
+render=function(){
+ labRender();
+ if(!capture)return;
+ const footer=app.querySelector('.labfoot');
+ if(!footer)return;
+ footer.textContent='Interactive controls use the browser model. This demo also includes '+capture.samples.length+' samples recorded from RTL by Icarus Verilog.';
+ const details=document.createElement('details');
+ details.className='rtl-samples';
+ const summary=document.createElement('summary');
+ summary.textContent='Inspect recorded RTL samples';
+ details.append(summary);
+ const columns=[...capture.inputs,...capture.outputs];
+ const entries=capture.samples;
+ const selectedRows=[...entries.slice(0,4),...entries.slice(-4)];
+ const hexValues=row=>row.map((v,i)=>i===0?String(v):'0x'+v.toString(16).toUpperCase());
+ const wrap=document.createElement('div');
+ wrap.className='rtl-wrap';
+ wrap.innerHTML=table(['Cycle',...columns],selectedRows.map(hexValues));
+ details.append(wrap);
+ const note=document.createElement('p');
+ note.textContent='First four and last four captured cycles. Download the complete trace and VCD under the verification artifact.';
+ details.append(note);
+ footer.before(details);
+};
+render();
+
+
+
+</script></body></html>
