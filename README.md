@@ -1,6 +1,6 @@
-# Traffic-Light Controller in SystemVerilog
+# Traffic-Light Controller
 
-[Open the interactive lab](https://thinh-2149.github.io/systemverilog-traffic-light-controller/)
+[Open the interactive lab](https://thinh-2149.github.io/traffic-light-controller/)
 
 Educational six-phase controller with synchronous reset, a latched east–west request and an all-red interval before either direction turns green. Output encodings are 0 red, 1 amber, and 2 green.
 
@@ -45,4 +45,4 @@ yosys -p 'read_verilog -sv rtl.sv; synth -top circuit; check -assert; stat'
 node build.cjs
 ```
 
-Open `dist/index.html` to see the lab with recorded samples. For the standalone model, open `lab.html` directly. The `verification` artifact includes `trace.vcd`, `trace.tsv`, `vectors.hex`, and `synthesis.txt`. [View the verification run](https://github.com/Thinh-2149/systemverilog-traffic-light-controller/actions/runs/46259015386).
+Open `dist/index.html` to see the lab with recorded samples. For the standalone model, open `lab.html` directly. The `verification` artifact includes `trace.vcd`, `trace.tsv`, `vectors.hex`, and `synthesis.txt`. [View the verification run](https://github.com/Thinh-2149/traffic-light-controller/actions/runs/46259015386).
